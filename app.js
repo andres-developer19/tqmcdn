@@ -1,108 +1,84 @@
-const tabla = document.getElementById("tabla");
+window.addEventListener('load', function(event) {
+  console.log('Página cargada');
+let carroCounter = 1;
 
-// Totales diarios
-let totalRotas = 0;
-let totalAgrietadas = 0;
-let totalCuerpos = 0;
-let totalAgua = 0;
-let totalEstropeadasDiario = 0;
+document.getElementById("addRowBtn").addEventListener("click", addRow);
 
-let totalBlancas1 = 0;
-let totalBlancas2 = 0;
-let totalNegras1 = 0;
-let totalNegras2 = 0;
+function addRow() {
+    let tbody = document.querySelector("#tartasTable tbody");
 
-let totalOkDiario = 0;
+    let row = document.createElement("tr");
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
+    row.innerHTML = `
+        <td>${carroCounter++}</td>
+        <td><input type="number" class="inicial" value="224"></td>
+        <td><input type="number" class="rotas" value="0"></td>
+        <td><input type="number" class="agrietadas" value="0"></td>
+        <td><input type="number" class="extranos" value="0"></td>
+        <td><input type="number" class="agua" value="0"></td>
+        <td class="estropeadas">0</td>
 
-  // A) Defectos
-  const rotasNum = Number(rotas.value);
-  const agrietadasNum = Number(agrietadas.value);
-  const cuerposNum = Number(cuerpos.value);
-  const aguaNum = Number(agua.value);
+        <td>
+            <input type="number" class="blancas1" value="0" style="width:45px"> /
+            <input type="number" class="blancas2" value="0" style="width:45px">
+        </td>
 
-  const totalEstropeadas =
-    rotasNum + agrietadasNum + cuerposNum + aguaNum;
+        <td>
+            <input type="number" class="negras1" value="0" style="width:45px"> /
+            <input type="number" class="negras2" value="0" style="width:45px">
+        </td>
 
-  // B) Rechazos visor
-  const blancas_1 = Number(blancas1.value);
-  const blancas_2 = Number(blancas2.value);
+        <td class="totalOK">0</td>
+        <td><input type="time" class="hora"></td>
+    `;
 
-  const negras_1 = Number(negras1.value);
-  const negras_2 = Number(negras2.value);
+    tbody.appendChild(row);
 
-  // C) OK final
-  const totalOK = 224 - totalEstropeadas - blancas_2 - negras_2;
+    row.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", () => calculateRow(row));
+    });
 
-  const hora = new Date().toLocaleTimeString();
+    calculateRow(row);
+    calculateTotals();
+}
 
-  agregarFila({
-    hora,
-    rotasNum,
-    agrietadasNum,
-    cuerposNum,
-    aguaNum,
-    totalEstropeadas,
-    blancas_1,
-    blancas_2,
-    negras_1,
-    negras_2,
-    totalOK
-  });
+function calculateRow(row) {
+    let inicial = parseInt(row.querySelector(".inicial").value) || 0;
+    let rotas = parseInt(row.querySelector(".rotas").value) || 0;
+    let agrietadas = parseInt(row.querySelector(".agrietadas").value) || 0;
+    let extranos = parseInt(row.querySelector(".extranos").value) || 0;
+    let agua = parseInt(row.querySelector(".agua").value) || 0;
 
-  actualizarTotales({
-    rotasNum,
-    agrietadasNum,
-    cuerposNum,
-    aguaNum,
-    totalEstropeadas,
-    blancas_1,
-    blancas_2,
-    negras_1,
-    negras_2,
-    totalOK
-  });
+    let blancas1 = parseInt(row.querySelector(".blancas1").value) || 0;
+    let negras1 = parseInt(row.querySelector(".negras1").value) || 0;
+
+    let blancas2 = parseInt(row.querySelector(".blancas2").value) || 0;
+    let negras2 = parseInt(row.querySelector(".negras2").value) || 0;
+
+    let totalEstropeadas = rotas + agrietadas + extranos + agua;
+    row.querySelector(".estropeadas").textContent = totalEstropeadas;
+
+    // total OK = inicial - estropeadas - primera pasada de negras y blancas
+    let totalOK = inicial - totalEstropeadas - blancas2 - negras2;
+    if (totalOK < 0) totalOK = 0;
+    row.querySelector(".totalOK").textContent = totalOK;
+
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let sum = (selector) =>
+        [...document.querySelectorAll(selector)]
+        .reduce((acc, el) => acc + (parseInt(el.value || el.textContent) || 0), 0);
+
+    document.getElementById("totalIniciales").textContent = sum(".inicial");
+    document.getElementById("totalRotas").textContent = sum(".rotas");
+    document.getElementById("totalAgrietadas").textContent = sum(".agrietadas");
+    document.getElementById("totalExtraños").textContent = sum(".extranos");
+    document.getElementById("totalAgua").textContent = sum(".agua");
+    document.getElementById("totalEstropeadas").textContent = sum(".estropeadas");
+    document.getElementById("totalBlancas").textContent = sum(".blancas1") + sum(".blancas2");
+    document.getElementById("totalNegras").textContent = sum(".negras1") + sum(".negras2");
+    document.getElementById("totalOK").textContent = sum(".totalOK");
+}
 });
-
-function agregarFila(r) {
-  tabla.innerHTML += `
-    <tr>
-      <td>${r.hora}</td>
-      <td>${r.rotasNum}</td>
-      <td>${r.agrietadasNum}</td>
-      <td>${r.cuerposNum}</td>
-      <td>${r.aguaNum}</td>
-      <td>${r.totalEstropeadas}</td>
-      <td>${r.blancas_1} / ${r.blancas_2}</td>
-      <td>${r.negras_1} / ${r.negras_2}</td>
-      <td>${r.totalOK}</td>
-    </tr>
-  `;
-}
-
-function actualizarTotales(r) {
-  totalRotas += r.rotasNum;
-  totalAgrietadas += r.agrietadasNum;
-  totalCuerpos += r.cuerposNum;
-  totalAgua += r.aguaNum;
-  totalEstropeadasDiario += r.totalEstropeadas;
-
-  totalBlancas1 += r.blancas_1;
-  totalBlancas2 += r.blancas_2;
-
-  totalNegras1 += r.negras_1;
-  totalNegras2 += r.negras_2;
-
-  totalOkDiario += r.totalOK;
-
-  document.getElementById("tRotas").textContent = totalRotas;
-  document.getElementById("tAgrietadas").textContent = totalAgrietadas;
-  document.getElementById("tCuerpos").textContent = totalCuerpos;
-  document.getElementById("tAgua").textContent = totalAgua;
-  document.getElementById("tEstropeadas").textContent = totalEstropeadasDiario;
-  document.getElementById("tBlancas").textContent = `${totalBlancas1} / ${totalBlancas2}`;
-  document.getElementById("tNegras").textContent = `${totalNegras1} / ${totalNegras2}`;
-  document.getElementById("tOk").textContent = totalOkDiario;
-}
