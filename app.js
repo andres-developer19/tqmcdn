@@ -58,8 +58,11 @@ function calculateRow(row) {
     let totalEstropeadas = rotas + agrietadas + extranos + agua;
     row.querySelector(".estropeadas").textContent = totalEstropeadas;
 
+    let totalBlancas = (blancas1 >= blancas2) ? blancas2 : console.log('la cantidad de tartas rechazadas la segunda vez no puede ser mayor a la cantidad rechazadas la prkmera vez');
+    let totalNegras = (negras1 >= negras2) ? negras2 : console.log('la cantidad de tartas rechazadas la segunda vez no puede ser mayor a la cantidad rechazadas la prkmera vez');
+
     // total OK = inicial - estropeadas - primera pasada de negras y blancas
-    let totalOK = inicial - totalEstropeadas - blancas2 - negras2;
+    let totalOK = inicial - totalEstropeadas - totalBlancas - totalNegras;
     if (totalOK < 0) totalOK = 0;
     row.querySelector(".totalOK").textContent = totalOK;
 
